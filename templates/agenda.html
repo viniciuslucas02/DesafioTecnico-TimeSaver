@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Médica</title>
+    
+    <link href="https://unpkg.com/tabulator-tables@5.5.0/dist/css/tabulator.min.css" rel="stylesheet">
+    
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        .header h2 { margin: 0; color: #333; }
+        .btn-logout { background-color: #d9534f; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold; }
+        .btn-logout:hover { background-color: #c9302c; }
+        
+        .controls { margin-bottom: 15px; }
+        input[type="text"] { padding: 10px; width: 100%; max-width: 400px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        
+        .api-error { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 4px; margin-bottom: 20px; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h2>Agendamentos Médicos</h2>
+            <a href="/logout" class="btn-logout">Sair</a>
+        </div>
+
+        {% if erro_api %}
+        <div class="api-error">
+            {{ erro_api }}
+        </div>
+        {% endif %}
+
+        <div class="controls">
+            <input type="text" id="search-input" placeholder="Buscar por paciente, CPF ou médico...">
+        </div>
+
+        <div id="agenda-table"></div>
+    </div>
+
+    <script type="text/javascript" src="https://unpkg.com/tabulator-tables@5.5.0/dist/js/tabulator.min.js"></script>
+
+    <script>
+        var tableData = {{ agendamentos | tojson }};
+
+        var table = new Tabulator("#agenda-table", {
+            data: tableData,
+            layout: "fitColumns",
+            responsiveLayout: "collapse",
+            placeholder: "Nenhum registro encontrado.", 
+            columns: [
+                {title: "Data", field: "data", width: 110, hozAlign: "center"},
+                {title: "Horário", field: "horario", width: 90, hozAlign: "center"},
+                {title: "Paciente", field: "paciente"},
+                {title: "CPF", field: "cpf", width: 140},
+                {title: "Médico", field: "medico"},
+                {title: "Especialidade", field: "especialidade"},
+                {title: "Convênio", field: "convenio"},
+                {title: "Status", field: "status", width: 110}
+            ],
+        });
+
+        document.getElementById("search-input").addEventListener("keyup", function(){
+            var value = this.value.toLowerCase().trim();
+            
+            if(value === ""){
+                table.clearFilter(); 
+            } else {
+                table.setFilter(function(data){
+                    return String(data.paciente).toLowerCase().includes(value) || 
+                           String(data.cpf).toLowerCase().includes(value) || 
+                           String(data.medico).toLowerCase().includes(value);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
